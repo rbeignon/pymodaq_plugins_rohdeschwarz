@@ -6,7 +6,11 @@ h5exporters = false  # true if plugin contains custom h5 file exporters
 scanners = false  # true if plugin contains custom scan layout (daq_scan extensions)
 
 [urls]
+<<<<<<< HEAD
 package-url = 'https://github.com/Montpellier-S2QT/pymodaq_plugins_rohdeschwarz'
+=======
+package-url = 'https://github.com/PyMoDAQ/pymodaq_plugins_daqmx'
+>>>>>>> 8b7b54d04dd939ab18334089278df4ad330f9376
 
 [project]
 name = "pymodaq_plugins_rohdeschwarz"
@@ -52,7 +56,10 @@ requires = [
     "hatchling>=1.9.0",
     "hatch-vcs", "toml",
     "pymodaq_utils>=0.0.6",
+<<<<<<< HEAD
 	"pyvisa",
+=======
+>>>>>>> 8b7b54d04dd939ab18334089278df4ad330f9376
 ]
 build-backend = "hatchling.build"
 
