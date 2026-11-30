@@ -24,8 +24,6 @@ class NRP18E_wrapper():
             # We don't handle several detectors being connected
             if (-1 != s.find("0x02CA")) or (-1 != s.find("0x02C9")):
 
-                print("\nOpening NRPM3 sensor '" + s + "'...")
-
                 self.sensor = rm.open_resource(s)
 
                 if self.sensor != None:
@@ -37,9 +35,6 @@ class NRP18E_wrapper():
                     # Select free running measurement (un-triggered)
                     self.sensor.write("trig:sour imm")
 
-                    print("Querying *IDN?...")
-                    print(self.sensor.query("*idn?"))
-
                     # Select manual averaging. Otherwise, if auto-
                     # averaging is used (which is ON by default) and
                     # no RF signal has been connected, the sensor will
@@ -47,12 +42,7 @@ class NRP18E_wrapper():
                     self.sensor.write("SENS:AVER:COUN:AUTO OFF")
                     self.sensor.write("SENS:AVER:COUN 4")
                     self.sensor.write("SENS:AVER:STAT ON")
-
-                    print("SYST:ERR?  --> " + self.sensor.query("SYST:ERR?"))
-                    print("SYST:SERR? --> " + self.sensor.query("SYST:SERR?"))
-
                     return True
-                    break
 
         return False
 

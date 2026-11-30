@@ -2,55 +2,37 @@ from pymodaq.control_modules.move_utility_classes import DAQ_Move_base, comon_pa
     DataActuator  # common set of parameters for all actuators
 from pymodaq.utils.daq_utils import ThreadCommand  # object used to send info back to the main thread
 from pymodaq.utils.parameter import Parameter
-
-from pymodaq_plugins_rohdeschwarz.hardware.HMP2030 import HMP2030
-
+from pymodaq_plugins_rohdeschwarz.hardware.HMP2030 import HMP2030, get_ports
+import numpy as np
+from pymodaq_utils import logger
 
 # from pymeasure import HMP4040
 
 class DAQ_Move_HMP2030(DAQ_Move_base):
     """ Instrument plugin class for an actuator.
     
-    This object inherits all functionalities to communicate with PyMoDAQ’s DAQ_Move module through inheritance via
-    DAQ_Move_base. It makes a bridge between the DAQ_Move module and the Python wrapper of a particular instrument.
-
-    TODO Complete the docstring of your plugin with:
-        * The set of controllers and actuators that should be compatible with this instrument plugin.
-        * With which instrument and controller it has been tested.
-        * The version of PyMoDAQ during the test.
-        * The version of the operating system.
-        * Installation instructions: what manufacturer’s drivers should be installed to make it run?
+    Controls HMP2030 Power Supply. It has been tested for PyMoDAQ 5.3 on Windows 11. You need to install the driver HO720
 
     Attributes:
     -----------
     controller: object
         The particular object that allow the communication with the hardware, in general a python wrapper around the
          hardware library.
-         
-    # TODO add your particular attributes here if any
-
     """
     _controller_units = 'V'
-    is_multiaxes = False
-    axes_names = []
+    is_multiaxes = True
+    axes_names = [1, 2, 3]
     _epsilon = 0.01
+    ports_list = list(get_ports())
+    data_actuator_type = DataActuatorType.DataActuator
 
-    params = [{'title': 'Address:', 'name': 'address', 'type': 'str',
-               'value': 'ASRL3::INSTR', 'readonly': False},
-              {'title': 'Channel:', 'name': 'channel', 'type': 'int',
-               'value': 1},
+    params = [{'title': 'Address:', 'name': 'address', 'type': 'list',
+               'value':ports_list[0], 'limits':ports_list, 'readonly': False},
               ] + comon_parameters_fun(is_multiaxes, axes_names, epsilon=_epsilon)
-
-    # params = [    {'title': 'Channel:', 'name': 'channel', 'type': 'int',
-    #             'value': 1}
-    #            ] + comon_parameters_fun(is_multiaxes, axis_names)
-    # _epsilon is the initial default value for the epsilon parameter allowing pymodaq to know if the controller reached
-    # the target value. It is the developer responsibility to put here a meaningful value
 
     def ini_attributes(self):
         #  autocompletion
         self.controller: HMP2030 = None
-
         pass
 
     def get_actuator_value(self):
@@ -60,9 +42,7 @@ class DAQ_Move_HMP2030(DAQ_Move_base):
         -------
         float: The position obtained after scaling conversion.
         """
-
-        pos = DataActuator(
-            data=self.controller.get_control_value("Volt"))  # when writing your own plugin replace this line
+        pos = DataActuator(title=self._title, data=self.controller.get_control_value("VOLT"), units=self.axis_unit)  # when writing your own plugin replace this line
         pos = self.get_position_with_scaling(pos)
         return pos
 
@@ -99,7 +79,6 @@ class DAQ_Move_HMP2030(DAQ_Move_base):
 
         self.controller = self.ini_stage_init(old_controller=controller,
                                               new_controller=HMP2030())
-
         info = "Initializing HMP2030"
         initialized = self.controller.open_communication(
             address=self.settings.child("address").value())
@@ -117,14 +96,14 @@ class DAQ_Move_HMP2030(DAQ_Move_base):
         value: (float) value of the absolute target positioning
         """
         llvalue = self.check_bound(value)  # if user checked bounds, the defined bounds are applied here
-        self.target_value = value
+        self.target_value = llvalue
         value = self.set_position_with_scaling(value)  # apply scaling if the user specified one
-        in_range = self.controler.set_control_value(value, channel=self.settings.child("channel").value(),
+        in_range = self.controller.set_control_value(value.value(), channel=self.axis_value,
                                                     ctrparam="VOLT")
         if not in_range:
             self.stop_motion()
 
-        self.controller._set_on(channel=self.settings.child("channel").value())
+        self.controller._set_on(channel=self.axis_value)
 
     def move_rel(self, value: DataActuator):
         """ Move the actuator to the relative target actuator value defined by value
@@ -153,7 +132,7 @@ class DAQ_Move_HMP2030(DAQ_Move_base):
     def stop_motion(self):
         """Stop the actuator and emits move_done signal"""
 
-        self.controller._set_off(channel=self.settings.child("channel").value())
+        self.controller._set_off(self.axis_value)
 
 
 if __name__ == '__main__':

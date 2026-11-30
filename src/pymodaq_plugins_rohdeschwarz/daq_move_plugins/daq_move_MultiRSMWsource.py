@@ -18,6 +18,9 @@ class DAQ_Move_MultiRSMWsource(DAQ_Move_base):
     through inheritance via DAQ_Move_base. Power of the MWSource.
     It then implements the particular communication with the instrument.
 
+    It has been tested with SMB100A, SMA100B, with PyMoDAQ 5.3 and Windows 11.
+    The compunication is done through the Local network using an address such as: TCPIP0::192.168.0.103::inst0::INSTR
+
     Attributes:
     -----------
     controller: MWsource
@@ -27,7 +30,7 @@ class DAQ_Move_MultiRSMWsource(DAQ_Move_base):
     _axis_names: Union[List[str], Dict[str, int]] = ['Frequency', 'Power'] 
     _controller_units: Union[str, List[str]] = ['Hz', 'dBm'] 
     _epsilon: Union[float, List[float]] = 0.01  
-    data_actuator_type = DataActuatorType.DataActuator 
+    data_actuator_type = DataActuatorType.DataActuator
     params = [  {'title': 'Address:', 'name': 'address', 'type': 'str',
                  'value': '', 'readonly': False}
                 ] + comon_parameters_fun(is_multiaxes, axis_names=_axis_names, epsilon=_epsilon)
@@ -47,17 +50,17 @@ class DAQ_Move_MultiRSMWsource(DAQ_Move_base):
         mode, is_running = self.controller.get_status()
         if self.axis_name == 'Frequency' :
             if mode =='cw' :
-                pos = DataActuator(data=np.array([self.controller.get_frequency().to(ureg.Hz).magnitude]), units=self.axis_unit)
+                pos = DataActuator(data=[np.array([self.controller.get_frequency().to(ureg.Hz).magnitude])], units=self.axis_unit)
             else :
                 self.emit_status("The device is not in CW mode!")
-                pos = DataActuator(data=np.array([0]), units=self.axis_unit)
+                pos = DataActuator(data=[np.array([0])], units=self.axis_unit)
             pos = self.get_position_with_scaling(pos)
         elif self.axis_name == 'Power' :
             if mode =='cw' :
-                pos = DataActuator(data=np.array([self.controller.get_power().to(ureg.dBm).magnitude]), units=self.axis_unit)
+                pos = DataActuator(data=[np.array([self.controller.get_power().to(ureg.dBm).magnitude])], units=self.axis_unit)
             else :
                 self.emit_status("The device is not in CW mode!")
-                pos = DataActuator(data=np.array([0]), units=self.axis_unit)
+                pos = DataActuator(data=[np.array([0])], units=self.axis_unit)
             pos = self.get_position_with_scaling(pos)
         return pos
 

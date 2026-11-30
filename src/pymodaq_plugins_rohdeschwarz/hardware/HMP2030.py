@@ -10,7 +10,9 @@ import pyvisa
 from pymodaq.utils.logger import set_logger, get_module_name
 
 logger = set_logger(get_module_name(__file__))
-
+def get_ports():
+    rm = pyvisa.ResourceManager()
+    return rm.list_resources()
 
 class HMP2030:
 
