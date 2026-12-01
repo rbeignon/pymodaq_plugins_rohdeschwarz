@@ -22,13 +22,13 @@ class DAQ_Move_HMP2030(DAQ_Move_base):
     _controller_units = 'V'
     is_multiaxes = True
     axes_names = [1, 2, 3]
-    _epsilon = 0.01
+    _epsilons = 0.01
     ports_list = list(get_ports())
     data_actuator_type = DataActuatorType.DataActuator
 
     params = [{'title': 'Address:', 'name': 'address', 'type': 'list',
                'value':ports_list[0], 'limits':ports_list, 'readonly': False},
-              ] + comon_parameters_fun(is_multiaxes, axes_names, epsilon=_epsilon)
+              ] + comon_parameters_fun(is_multiaxes, axes_names, epsilon=_epsilons)
 
     def ini_attributes(self):
         #  autocompletion
@@ -76,9 +76,11 @@ class DAQ_Move_HMP2030(DAQ_Move_base):
         initialized: bool
             False if initialization failed otherwise True
         """
+        if self.is_master:
+            self.controller = HMP2030()
+        else:
+            self.controller = controller
 
-        self.controller = self.ini_stage_init(old_controller=controller,
-                                              new_controller=HMP2030())
         info = "Initializing HMP2030"
         initialized = self.controller.open_communication(
             address=self.settings.child("address").value())
@@ -112,8 +114,8 @@ class DAQ_Move_HMP2030(DAQ_Move_base):
         ----------
         value: (float) value of the relative target positioning
         """
-        value = self.check_bound(self.current_position + value) - self.current_position
-        self.target_value = value + self.current_position
+        value = self.check_bound(self.current_value + value) - self.current_value
+        self.target_value = value + self.current_value
         value = self.set_position_relative_with_scaling(value)
 
         ## TODO for your custom plugin
